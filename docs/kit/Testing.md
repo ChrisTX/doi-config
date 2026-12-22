@@ -80,7 +80,7 @@ UndefinedBehaviorSanitizer (`undefined`), AddressSanitizer (`address`) or both
 of their own that the build keeps and names at the end, not into the local one:
 
 ```bash
-./aur-packages build --sanitize=undefined metamod-source sourcemod \
+pkgkiln build --sanitize=undefined metamod-source sourcemod \
   sourcemod-smjansson sourcemod-steamworks
 ```
 
@@ -92,7 +92,8 @@ repository's folder. With `SANITISER` set to the sanitisers of the build,
 server's output, with stack traces:
 
 ```bash
-podman build --format docker --build-context packages=/tmp/aur-build.XXXXXX \
+podman build --format docker \
+  --build-context packages="$HOME/.cache/pkgkiln/builds/aur-build.XXXXXXXX" \
   -f tests/integration/sanitiser/Containerfile \
   -t localhost/nwi-server-sanitiser .
 SANITISER=undefined tests/integration/instance.py up soak-bots

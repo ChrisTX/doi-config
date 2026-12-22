@@ -1,7 +1,7 @@
 # nwi-server-kit, the Python package of the servers' tools (src/nwi_server_kit) with its command
 # nwi-server, and the dependencies of it and the scripts of checks/ and tests/integration/. uv sync makes .venv with the
 # versions of uv.lock and the package installed from the checkout (see CONTRIBUTING.md); the servers'
-# package (deploy/arch/PKGBUILD) installs it with the Arch Linux packages of the dependencies.
+# package (nwi-server-kit-git) installs it with the Arch Linux packages of the dependencies.
 
 [project]
 name = "nwi-server-kit"

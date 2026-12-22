@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check that the container image installs the packages the systemd units' package needs.
 
-The package (deploy/arch/PKGBUILD) and the image (deploy/container/Containerfile) run the same tools,
-so they need the same packages:
+The package (nwi-server-kit-git) and the image (deploy/container/Containerfile) run the same tools, so
+they need the same packages. The package's PKGBUILD is in the repository of the AUR packages, which
+it's fetched from:
 
 - every dependency of the package is installed in the image, but those the image doesn't need or has
   without asking (EXCEPTIONS, with why),
@@ -10,16 +11,21 @@ so they need the same packages:
   game's 32-bit libraries (lib32-*), which only the servers need: the game's own and those of
   SourceMod's extensions, as sourcemod's optional dependencies have them.
 
-Usage: check_packages.py   (in the repository; exit status 1 on findings)
+Usage: check_packages.py [PKGBUILD]   (in the repository; a local PKGBUILD instead of the published
+one, e.g. with a change to both; exit status 1 on findings)
 """
 
 import re
 import shlex
 import sys
+import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PKGBUILD = REPO / "deploy/arch/PKGBUILD"
+PKGBUILD = (
+    "https://raw.githubusercontent.com/ChrisTX/aur-packages/master/"
+    "packages/local/nwi-server-kit-git/PKGBUILD"
+)
 CONTAINERFILE = REPO / "deploy/container/Containerfile"
 
 # The package's dependencies the image doesn't install itself, and why
@@ -37,7 +43,7 @@ def bash_array(text: str, name: str) -> list[str]:
         rf"^{name}=\(([^\n]*?)\)$|^{name}=\((.*?)^\)", text, re.MULTILINE | re.DOTALL
     )
     if match is None:
-        raise ValueError(f"{PKGBUILD.name} has no {name}")
+        raise ValueError(f"the PKGBUILD has no {name}")
     return shlex.split(match.group(1) or match.group(2), comments=True)
 
 
@@ -104,12 +110,21 @@ def check(pkgbuild: str, containerfile: str) -> list[str]:
     return findings
 
 
-def main() -> int:
-    findings = check(PKGBUILD.read_text(), CONTAINERFILE.read_text())
+def main(arguments: list[str]) -> int:
+    if arguments:
+        pkgbuild = Path(arguments[0]).read_text()
+    else:
+        try:
+            with urllib.request.urlopen(PKGBUILD, timeout=30) as response:
+                pkgbuild = response.read().decode()
+        except OSError as error:
+            print(f"Couldn't fetch {PKGBUILD}: {error}", file=sys.stderr)
+            return 1
+    findings = check(pkgbuild, CONTAINERFILE.read_text())
     for finding in findings:
         print(f"{CONTAINERFILE.relative_to(REPO)}: {finding}", file=sys.stderr)
     return 1 if findings else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

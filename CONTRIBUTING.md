@@ -23,7 +23,7 @@ What runs where:
 
 - `src/`: the packages, everything a server, its updates and its admins run. In `src/nwi_server_kit`, the modules are the library, and `cli/` has the command line of each: its arguments, what it prints and its exit status.
 - `patches/sourcemod/`: the fixes of SourceMod that the servers need on Windows, a series for `git am` with a message each (see its README).
-- `deploy/`: the systemd units, the container image, the Quadlet units and the package (`deploy/arch/PKGBUILD`).
+- `deploy/`: the systemd units, the container image and the Quadlet units. The package of the tools and units, `nwi-server-kit-git`, is in [the AUR packages' repository](https://github.com/ChrisTX/aur-packages/tree/master/packages/local/nwi-server-kit-git): a new dependency, or a file that `make install` doesn't install, goes there. It builds the commits pushed to GitHub.
 - `checks/`: what the git hooks and GitHub Actions run on the repository's files, e.g. the check of the game's configs against the game's cvars (`checks/cvars/<game>.json`, which `checks/dump_cvars.py` makes of a running server, `tests/integration/instance.py dump-cvars`).
 - `tests/unit/`: the tests of the packages (pytest).
 - `tests/integration/`: the tests with real servers: the test instance (`tests/integration/instance.py`), the image with sanitiser builds, the soak test (`instance.py soak`, its config in `tests/integration/servers`) the round test (`instance.py rounds`, `tests/integration/rounds.py`) and the stress test of the network (`instance.py stress`, `tests/integration/stress.py`). Neither `checks/` nor `tests/` is installed.

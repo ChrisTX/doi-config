@@ -48,7 +48,7 @@ placed on top of a server as they are:
   [Workshop items](kit/Workshop.md)).
 - `src/nwi_server_kit` is the Python package of the servers' tools, with the
   command `nwi-server` (`nwi-server` without arguments lists its commands),
-  `deploy` the systemd units, the container and the package, `client` the
+  `deploy` the systemd units and the container, `client` the
   players' safe-launch wrapper, `checks` and `tests` what the git hooks, GitHub
   Actions and the tests run, `docs` this book.
 

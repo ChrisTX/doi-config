@@ -1,4 +1,4 @@
-# Installs the tools and the systemd units of the servers, for a package (deploy/arch/PKGBUILD) or by
+# Installs the tools and the systemd units of the servers, for a package (nwi-server-kit-git) or by
 # hand: make install DESTDIR=… PREFIX=/usr, with the Python package nwi_server_kit and its command
 # nwi-server (pyproject.toml), which make builds first. The configs aren't installed: the tools read them from the
 # servers' config sources, which the updater keeps (nwi_server_kit.games).

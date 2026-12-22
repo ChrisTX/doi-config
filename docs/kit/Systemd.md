@@ -43,8 +43,8 @@ instead. The layers are mounted while the server runs, in
 `src/nwi_server_kit/mount.py`).
 
 The units are in `deploy/systemd`, the group `nwi-rcon` in `deploy/sysusers.d`.
-They run the tools installed with them (`make install`, or the package of
-`deploy/arch/PKGBUILD`), the command `nwi-server`, which reads the configs
+They run the tools installed with them (`make install`, or the package
+[nwi-server-kit-git](https://github.com/ChrisTX/aur-packages/tree/master/packages/local/nwi-server-kit-git)), the command `nwi-server`, which reads the configs
 of the servers' config sources (see [Config sources](Config-sources.md)).
 SourceMod and Metamod:Source are copied from `SOURCEMOD_DIR` and `METAMOD_DIR`,
 `/usr/lib/sourcemod` and `/usr/lib/metamod` by default.
@@ -112,12 +112,15 @@ SourceMod and Metamod:Source are copied from `SOURCEMOD_DIR` and `METAMOD_DIR`,
   workshop items must be the versions the players download: theater files that
   differ break the game.
 
-Setting up a server: the package of the tools and units, built from this
-checkout's commits, which also installs `steamdepotdownloader`, `git`, `python-a2s`,
+Setting up a server: the package of the tools and units,
+[nwi-server-kit-git](https://github.com/ChrisTX/aur-packages/tree/master/packages/local/nwi-server-kit-git)
+of the AUR packages' repository, built from this repository's newest commits on
+GitHub, which also installs `steamdepotdownloader`, `git`, `python-a2s`,
 `python-srctools`, SourceMod and Metamod:Source, and the plugin packages above:
 
 ```bash
-cd deploy/arch && makepkg -si && cd -
+git clone https://github.com/ChrisTX/aur-packages.git
+cd aur-packages/packages/local/nwi-server-kit-git && makepkg -si && cd -
 sudo pacman -S --needed --asdeps sourcemod-sourcebans-pp \
   sourcemod-sourcebans-pp-discord-forward sourcemod-advertisements \
   sourcemod-multicolors

@@ -1,5 +1,7 @@
 """The check of the container image's packages against the package's (checks/check_packages.py)."""
 
+from pathlib import Path
+
 import pytest
 
 from checks import check_packages
@@ -80,6 +82,10 @@ def test_stale_exception() -> None:
     assert findings == ["bash is an exception, but no dependency of the package"]
 
 
-def test_repository() -> None:
-    """The repository's own files match."""
-    assert check_packages.main() == 0
+def test_local_pkgbuild(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A PKGBUILD given, which isn't fetched."""
+    pkgbuild, containerfile = tmp_path / "PKGBUILD", tmp_path / "Containerfile"
+    pkgbuild.write_text(PKGBUILD)
+    containerfile.write_text(CONTAINERFILE)
+    monkeypatch.setattr(check_packages, "CONTAINERFILE", containerfile)
+    assert check_packages.main([str(pkgbuild)]) == 0

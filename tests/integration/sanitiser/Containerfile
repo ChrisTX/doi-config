@@ -5,7 +5,7 @@
 #
 # Build arguments:
 #   BASE      the usual image (localhost/nwi-server)
-# Build context "packages": the repository of ./aur-packages build --sanitize of the AUR packages,
+# Build context "packages": the repository of pkgkiln build --sanitize of the AUR packages,
 # whose metamod-source, sourcemod, sourcemod-smjansson and sourcemod-steamworks are installed (those
 # that are there). pacman takes local packages without a signature.
 ARG BASE=localhost/nwi-server
