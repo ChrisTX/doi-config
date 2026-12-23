@@ -154,6 +154,14 @@ def test_find_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         instance.find_repo({"AUR_REPO": "missing"})
 
 
+def test_repo_keys(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The keys pkgkiln keeps for a repository, which sign its database and its packages."""
+    monkeypatch.setattr(instance, "PKGKILN_REPOS", tmp_path)
+    (tmp_path / "custom").mkdir()
+    (tmp_path / "custom/keys.asc").write_text("keys")
+    assert instance.repo_keys("custom", tmp_path) == "keys"
+
+
 def test_version_key() -> None:
     names = ["sourcebans-pp-1.10.0-1.pkg.tar.zst", "sourcebans-pp-1.9.2-3.pkg.tar.zst"]
     assert max(names, key=lambda name: instance.version_key(Path(name))) == names[0]
@@ -166,7 +174,7 @@ def test_usage(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_package_file(tmp_path: Path) -> None:
     """A package's file of a repository's database (a tar of each package's desc)."""
-    database = tmp_path / "aurutils.db"
+    database = tmp_path / "pkgkiln.db"
     with tarfile.open(database, "w:gz") as archive:
         for name, file in (
             ("sourcebans-pp", "sourcebans-pp-2.2.3-5-any.pkg.tar.zst"),

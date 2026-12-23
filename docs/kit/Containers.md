@@ -14,19 +14,19 @@ compiled plugins. The game and the workshop items aren't part
 of it, as they may not be passed on: they're in a state folder on the host,
 which the image's updater fills with DepotDownloader, like `nwi-update.service` for
 the systemd units, and which the servers mount. The packages come from the
-public repository `https://repo.rev-crew.info/aurutils`, verified with its key,
-`deploy/container/aurutils.asc`, or from a local pacman repository, like the one
-of aurutils (`REPO_NAME` its name, `REPO_SERVER=file:///mnt/repo`, the build
+public repository `https://repo.rev-crew.info/pkgkiln`, verified with its keys,
+`deploy/container/pkgkiln.asc`, or from a local pacman repository, like the one
+of [pkgkiln](https://github.com/ChrisTX/aur-packages) (`REPO_NAME` its name, `REPO_SERVER=file:///mnt/repo`, the build
 context `repo` its folder). With Podman, from the repository's root:
 
 ```bash
 podman build --format docker --build-context repo=$(mktemp -d) \
-  --secret id=repo-key,src=deploy/container/aurutils.asc \
+  --secret id=repo-key,src=deploy/container/pkgkiln.asc \
   -f deploy/container/Containerfile -t nwi-server .
 ```
 
 `tests/integration/instance.py build` does the same, and `build --local` with
-the local repository aurutils uses, e.g. for packages not published yet. The image's commands (`src/nwi_server_kit/container.py`) are the
+the local repository pkgkiln builds into, e.g. for packages not published yet. The image's commands (`src/nwi_server_kit/container.py`) are the
 server, `update` and `check`: `nwi-server update --image` and
 `nwi-server check-updates` on the state folder, mounted at `/srv/state`, for the
 servers whose environment files are mounted at `/etc/nwi-server`. The image's

@@ -59,10 +59,10 @@ A config is one of servers/, or of tests/integration/servers/, the tests' own, e
 containers get mounted among the image's (servers/<config>): they run in the container only. A config's
 own cfg folder goes into the game's, e.g. a test's configs and mapcycle.
 
-The packages come from the public repository (https://repo.rev-crew.info/aurutils), verified with its
-key, deploy/container/aurutils.asc, or from the local pacman repository, which aurutils builds into,
+The packages come from the public repository (https://repo.rev-crew.info/pkgkiln), verified with its
+keys, deploy/container/pkgkiln.asc, or from the local pacman repository, which pkgkiln builds into,
 found like aurutils finds it (aur repo --status, or the one file:// repository of pacman.conf without
-aurutils), whose database's signature names its key. The repository's package of the SourceBans++ web
+aurutils), with the keys pkgkiln keeps for it, else the one its database is signed with. The repository's package of the SourceBans++ web
 panel has the database's tables.
 
 The settings, of the environment or of ${XDG_CONFIG_HOME:-~/.config}/nwi-server-kit/test-instance.env,
@@ -152,10 +152,12 @@ SOURCEMOD_SQL = Path(
 )
 GNUPG = "/etc/pacman.d/gnupg"
 # The public repository and its key, pinned in the repository
-PUBLIC_REPO = "aurutils"
-PUBLIC_URL = "https://repo.rev-crew.info/aurutils"
-PUBLIC_KEY = REPOSITORY / "deploy/container/aurutils.asc"
-PUBLIC_FINGERPRINT = "50D39A5279BF71B8046B3A70713B08F8AD610C32"
+PUBLIC_REPO = "pkgkiln"
+PUBLIC_URL = "https://repo.rev-crew.info/pkgkiln"
+# Its own key, which signs its database, and its signers', which sign its packages
+PUBLIC_KEYS = REPOSITORY / "deploy/container/pkgkiln.asc"
+# The state of pkgkiln's repositories, with the same keys of each, readable by everyone
+PKGKILN_REPOS = Path("/var/lib/pkgkiln/repos")
 SOURCEBANS = "sourcebans-pp"
 
 
@@ -403,6 +405,24 @@ def repo_key(name: str, root: Path) -> str:
     raise InstanceError(f"the database of {name} in {root} has no valid signature")
 
 
+def repo_keys(name: str, root: Path) -> str:
+    """The public keys of the local repository, armoured: those pkgkiln keeps for it, its own and its
+    signers', else the one its database is signed with, of the keyring."""
+    keys = PKGKILN_REPOS / name / "keys.asc"
+    if keys.is_file():
+        return keys.read_text()
+    return run(
+        "gpg",
+        "--homedir",
+        GNUPG,
+        "--no-permission-warning",
+        "--export",
+        "-a",
+        repo_key(name, root),
+        capture=True,
+    )
+
+
 class Instance:
     """The test instance of this machine, with its settings."""
 
@@ -437,18 +457,7 @@ class Instance:
             if local:
                 name, root = find_repo(self.settings)
                 key = Path(work) / "repo-key.asc"
-                key.write_text(
-                    run(
-                        "gpg",
-                        "--homedir",
-                        GNUPG,
-                        "--no-permission-warning",
-                        "--export",
-                        "-a",
-                        repo_key(name, root),
-                        capture=True,
-                    )
-                )
+                key.write_text(repo_keys(name, root))
                 repo = [
                     "--build-arg",
                     f"REPO_NAME={name}",
@@ -457,7 +466,7 @@ class Instance:
                 ]
             else:
                 # The public repository needs no folder: an empty one for the build context
-                root, key = Path(work), PUBLIC_KEY
+                root, key = Path(work), PUBLIC_KEYS
             run(
                 "podman",
                 "build",
@@ -479,7 +488,7 @@ class Instance:
 
     def sourcebans_package(self, work: Path) -> Path:
         """The package of SourceBans++'s web panel: the local repository's newest, or the public one's,
-        downloaded and verified with its key."""
+        downloaded and verified with its keys."""
         if self.local:
             _, root = find_repo(self.settings)
             packages = sorted(
@@ -1178,7 +1187,8 @@ def package_file(database: Path, name: str) -> str:
 
 
 def verify(path: Path, work: Path) -> None:
-    """Verify a file's signature (<file>.sig) with the public repository's key, by its fingerprint."""
+    """Verify a file's signature (<file>.sig) with the public repository's keys, the only ones of
+    its keyring."""
     with tempfile.TemporaryDirectory(dir=work) as home:
         run(
             "gpg",
@@ -1186,7 +1196,7 @@ def verify(path: Path, work: Path) -> None:
             home,
             "--quiet",
             "--import",
-            str(PUBLIC_KEY),
+            str(PUBLIC_KEYS),
             capture=True,
         )
         status = subprocess.run(
@@ -1205,9 +1215,9 @@ def verify(path: Path, work: Path) -> None:
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
         ).stdout
-    if f"[GNUPG:] VALIDSIG {PUBLIC_FINGERPRINT} " not in status:
+    if "[GNUPG:] VALIDSIG " not in status:
         raise InstanceError(
-            f"{path.name} isn't signed with the public repository's key"
+            f"{path.name} isn't signed with a key of the public repository"
         )
 
 

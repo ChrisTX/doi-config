@@ -34,7 +34,7 @@ tests/integration/instance.py down
 The server is then at this machine's address, port 27015, which `up` prints.
 Not at `127.0.0.1`: rootless Podman passes connections from there on from the
 pod's own address, and the server drops them. `build` and `up` take the packages
-and SourceBans++'s tables from the public repository, verified with its key, or
+and SourceBans++'s tables from the public repository, verified with its keys, or
 with `NWI_TEST_REPO=local` from the local pacman repository, which they find
 like aurutils: `aur repo --status`, or without aurutils the one repository of
 pacman.conf with a `file://` server. `AUR_REPO` and `AUR_DBROOT` name its name
